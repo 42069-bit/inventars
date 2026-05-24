@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inventārs</title>
+<title>Kastes inventārs</title>
 
 <style>
 body {
@@ -32,6 +32,8 @@ body {
 
 .container {
     padding: 18px;
+    max-width: 700px;
+    margin: auto;
 }
 
 .card {
@@ -54,22 +56,65 @@ body {
 }
 
 .item {
-    display: flex;
-    justify-content: space-between;
-    padding: 14px 0;
-    border-bottom: 1px solid #eee;
+    border-top: 1px solid #eee;
+    padding: 16px 0;
 }
 
-.item:last-child {
-    border-bottom: none;
+.item:first-child {
+    border-top: none;
+}
+
+.item-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+}
+
+.item-name {
+    font-weight: bold;
+    font-size: 18px;
 }
 
 .qty {
     background: #AAC000;
     color: #111;
-    padding: 5px 12px;
+    padding: 6px 12px;
     border-radius: 999px;
     font-weight: bold;
+    white-space: nowrap;
+}
+
+.note {
+    color: #666;
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.photo-box {
+    margin-top: 12px;
+    background: #f7f7f7;
+    border-radius: 14px;
+    padding: 12px;
+}
+
+.photo-box img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: none;
+    margin-top: 10px;
+}
+
+.last-photo {
+    font-size: 13px;
+    color: #777;
+}
+
+.file-input {
+    margin-top: 10px;
+    width: 100%;
 }
 
 .button {
@@ -77,16 +122,48 @@ body {
     text-align: center;
     background: #AAC000;
     color: #111;
+    border: none;
     text-decoration: none;
     padding: 15px;
     border-radius: 14px;
     font-weight: bold;
     margin-top: 12px;
+    width: 100%;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.small-button {
+    background: #111;
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+input, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    font-size: 16px;
 }
 
 .warning {
     background: #fff3cd;
     border-left: 5px solid #ffcc00;
+}
+
+.footer {
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+    margin: 28px 0;
 }
 </style>
 </head>
@@ -94,7 +171,7 @@ body {
 <body>
 
 <div class="header">
-    <h1>Kaste 001</h1>
+    <h1 id="boxTitle">Kaste 001</h1>
     <p>Noliktavas inventārs</p>
 </div>
 
@@ -102,46 +179,176 @@ body {
 
     <div class="card">
         <div class="label">Atrašanās vieta</div>
-        <div class="value">3. stāvs · Plaukts B2</div>
+        <div class="value" id="locationText">3. stāvs · Plaukts B2</div>
     </div>
 
     <div class="card">
         <div class="label">Izmērs</div>
-        <div class="value">1200 × 800 × 1000 mm</div>
+        <div class="value" id="sizeText">1200 × 800 × 1000 mm</div>
     </div>
 
     <div class="card">
         <div class="label">Kastes saturs</div>
+        <div id="itemsList"></div>
+    </div>
 
-        <div class="item">
-            <span>Hidraulikas filtri</span>
-            <span class="qty">12 gab.</span>
-        </div>
+    <div class="card">
+        <div class="label">Pievienot jaunu pozīciju</div>
 
-        <div class="item">
-            <span>Šļūtenes</span>
-            <span class="qty">4 gab.</span>
-        </div>
+        <input id="newName" placeholder="Nosaukums, piemēram, Hidraulikas filtrs">
+        <input id="newQty" placeholder="Daudzums, piemēram, 12 gab.">
+        <textarea id="newNote" placeholder="Piezīme"></textarea>
 
-        <div class="item">
-            <span>Gultņi</span>
-            <span class="qty">8 gab.</span>
-        </div>
-
-        <div class="item">
-            <span>Skrūvju komplekti</span>
-            <span class="qty">24 gab.</span>
-        </div>
+        <button class="button" onclick="addItem()">+ Pievienot pozīciju</button>
     </div>
 
     <div class="card warning">
         <div class="label">Piezīme</div>
-        <div class="value">Necelt nost, ja vajag tikai filtrus.</div>
+        <div class="value">Bildes saglabājas šajā telefonā/pārlūkā. GitHub Pages bez datubāzes tās vēl nesaglabā visiem lietotājiem.</div>
     </div>
 
-    <a class="button" href="#">Rediģēt saturu</a>
+    <div class="footer">
+        Inventāra MVP · QR noliktavas sistēma
+    </div>
 
 </div>
+
+<script>
+let boxId = new URLSearchParams(window.location.search).get("id") || "001";
+
+let storageKey = "inventory_box_" + boxId;
+
+let data = JSON.parse(localStorage.getItem(storageKey)) || {
+    title: "Kaste " + boxId,
+    location: "3. stāvs · Plaukts B2",
+    size: "1200 × 800 × 1000 mm",
+    items: [
+        {
+            name: "Hidraulikas filtri",
+            qty: "12 gab.",
+            note: "Necelt nost, ja vajag tikai filtrus.",
+            photo: "",
+            lastPhoto: "Nav augšupielādēta"
+        },
+        {
+            name: "Šļūtenes",
+            qty: "4 gab.",
+            note: "Dažādi garumi.",
+            photo: "",
+            lastPhoto: "Nav augšupielādēta"
+        },
+        {
+            name: "Gultņi",
+            qty: "8 gab.",
+            note: "",
+            photo: "",
+            lastPhoto: "Nav augšupielādēta"
+        }
+    ]
+};
+
+function saveData() {
+    localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function render() {
+    document.getElementById("boxTitle").innerText = data.title;
+    document.getElementById("locationText").innerText = data.location;
+    document.getElementById("sizeText").innerText = data.size;
+
+    const list = document.getElementById("itemsList");
+    list.innerHTML = "";
+
+    data.items.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+            <div class="item-top">
+                <div class="item-name">${item.name}</div>
+                <div class="qty">${item.qty}</div>
+            </div>
+
+            <div class="note">${item.note || ""}</div>
+
+            <div class="photo-box">
+                <div class="last-photo">Pēdējā bilde: ${item.lastPhoto}</div>
+
+                <input class="file-input" type="file" accept="image/*" capture="environment"
+                    onchange="uploadPhoto(event, ${index})">
+
+                <img id="photo-${index}" src="${item.photo || ""}">
+            </div>
+
+            <button class="small-button" onclick="deleteItem(${index})">Dzēst pozīciju</button>
+        `;
+
+        list.appendChild(div);
+
+        const img = document.getElementById("photo-" + index);
+        if (item.photo) {
+            img.style.display = "block";
+        }
+    });
+}
+
+function uploadPhoto(event, index) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        data.items[index].photo = e.target.result;
+
+        const now = new Date();
+        data.items[index].lastPhoto =
+            now.toLocaleDateString("lv-LV") + " " +
+            now.toLocaleTimeString("lv-LV", { hour: "2-digit", minute: "2-digit" });
+
+        saveData();
+        render();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function addItem() {
+    const name = document.getElementById("newName").value.trim();
+    const qty = document.getElementById("newQty").value.trim();
+    const note = document.getElementById("newNote").value.trim();
+
+    if (!name || !qty) {
+        alert("Ievadi nosaukumu un daudzumu.");
+        return;
+    }
+
+    data.items.push({
+        name: name,
+        qty: qty,
+        note: note,
+        photo: "",
+        lastPhoto: "Nav augšupielādēta"
+    });
+
+    document.getElementById("newName").value = "";
+    document.getElementById("newQty").value = "";
+    document.getElementById("newNote").value = "";
+
+    saveData();
+    render();
+}
+
+function deleteItem(index) {
+    if (!confirm("Dzēst šo pozīciju?")) return;
+
+    data.items.splice(index, 1);
+    saveData();
+    render();
+}
+
+render();
+</script>
 
 </body>
 </html>
