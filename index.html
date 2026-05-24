@@ -1,21 +1,147 @@
 <!DOCTYPE html>
-<html>
+<html lang="lv">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inventārs</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f4f7;
+    color: #222;
+}
+
+.header {
+    background: #111;
+    color: white;
+    padding: 22px;
+    border-radius: 0 0 24px 24px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.header p {
+    margin: 6px 0 0;
+    color: #ccc;
+}
+
+.container {
+    padding: 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.label {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 4px;
+}
+
+.value {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.item:last-child {
+    border-bottom: none;
+}
+
+.qty {
+    background: #AAC000;
+    color: #111;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: bold;
+}
+
+.button {
+    display: block;
+    text-align: center;
+    background: #AAC000;
+    color: #111;
+    text-decoration: none;
+    padding: 15px;
+    border-radius: 14px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.warning {
+    background: #fff3cd;
+    border-left: 5px solid #ffcc00;
+}
+</style>
 </head>
 
 <body>
 
-<h1>Kaste 001</h1>
+<div class="header">
+    <h1>Kaste 001</h1>
+    <p>Noliktavas inventārs</p>
+</div>
 
-<p>Atrašanās vieta: 3.stāvs B2</p>
+<div class="container">
 
-<ul>
-<li>Filtri 12</li>
-<li>Šļūtenes 4</li>
-<li>Gultņi 8</li>
-</ul>
+    <div class="card">
+        <div class="label">Atrašanās vieta</div>
+        <div class="value">3. stāvs · Plaukts B2</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Izmērs</div>
+        <div class="value">1200 × 800 × 1000 mm</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Kastes saturs</div>
+
+        <div class="item">
+            <span>Hidraulikas filtri</span>
+            <span class="qty">12 gab.</span>
+        </div>
+
+        <div class="item">
+            <span>Šļūtenes</span>
+            <span class="qty">4 gab.</span>
+        </div>
+
+        <div class="item">
+            <span>Gultņi</span>
+            <span class="qty">8 gab.</span>
+        </div>
+
+        <div class="item">
+            <span>Skrūvju komplekti</span>
+            <span class="qty">24 gab.</span>
+        </div>
+    </div>
+
+    <div class="card warning">
+        <div class="label">Piezīme</div>
+        <div class="value">Necelt nost, ja vajag tikai filtrus.</div>
+    </div>
+
+    <a class="button" href="#">Rediģēt saturu</a>
+
+</div>
 
 </body>
 </html>
